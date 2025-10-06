@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colorful Guitar Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        }
+        .note-display {
+            letter-spacing: 0.1em;
+            transition: transform 0.3s ease-in-out;
+        }
+        .note-display:hover {
+            transform: scale(1.05) rotate(-2deg);
+        }
+        /* Custom style for the active button */
+        .btn-active {
+            background-color: #8B5CF6; /* Violet-500 */
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(139, 92, 246, 0.39);
+        }
+        .btn-inactive {
+            background-color: #F3F4F6; /* gray-100 */
+            color: #4B5563; /* gray-600 */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center h-screen p-4">
+
+    <div class="text-center p-8 bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl max-w-lg w-full transform transition-all duration-500 hover:scale-105">
+        <!-- Title with Icon -->
+        <div class="flex items-center justify-center gap-3 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3V3z" />
+            </svg>
+            <h1 class="text-3xl font-bold text-gray-800">Guitar Practice Tool</h1>
+        </div>
+        <p class="text-gray-600 mb-8">Choose a mode and let's jam!</p>
+
+        <!-- Mode Selection Buttons -->
+        <div class="flex justify-center space-x-4 mb-8">
+            <button id="normalModeBtn" class="btn-active font-semibold py-2 px-8 rounded-full transition-all duration-300 transform hover:-translate-y-1">
+                Normal
+            </button>
+            <button id="sharpFlatModeBtn" class="btn-inactive font-semibold py-2 px-8 rounded-full transition-all duration-300 transform hover:-translate-y-1">
+                Sharp/Flat
+            </button>
+        </div>
+
+        <!-- Display Box for Notes -->
+        <div id="note-display" class="note-display bg-gray-50 rounded-lg p-6 mb-8 min-h-[80px] flex items-center justify-center overflow-x-auto cursor-pointer shadow-inner">
+            <span class="text-2xl sm:text-3xl font-mono font-bold text-gray-700">...</span>
+        </div>
+
+        <!-- Start Button -->
+        <button id="startButton" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-6 rounded-lg shadow-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-orange-300">
+            Generate Notes
+        </button>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const startButton = document.getElementById('startButton');
+        const noteDisplay = document.getElementById('note-display');
+        const normalModeBtn = document.getElementById('normalModeBtn');
+        const sharpFlatModeBtn = document.getElementById('sharpFlatModeBtn');
+
+        // --- Note Data ---
+        const normalNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        const sharpFlatNotes = ['C♯/D♭', 'D♯/E♭', 'F♯/G♭', 'G♯/A♭', 'A♯/B♭'];
+
+        // --- State ---
+        let currentMode = 'normal'; // 'normal' or 'sharp_flat'
+
+        // --- Event Listeners ---
+        normalModeBtn.addEventListener('click', () => {
+            currentMode = 'normal';
+            updateButtonStyles();
+            resetDisplay();
+        });
+
+        sharpFlatModeBtn.addEventListener('click', () => {
+            currentMode = 'sharp_flat';
+            updateButtonStyles();
+            resetDisplay();
+        });
+
+        startButton.addEventListener('click', () => {
+            const notesToUse = currentMode === 'normal' ? normalNotes : sharpFlatNotes;
+            displayRandomNotes(notesToUse);
+        });
+
+        /**
+         * Updates the visual style of the mode buttons based on the current mode.
+         */
+        function updateButtonStyles() {
+            if (currentMode === 'normal') {
+                normalModeBtn.classList.replace('btn-inactive', 'btn-active');
+                sharpFlatModeBtn.classList.replace('btn-active', 'btn-inactive');
+            } else {
+                sharpFlatModeBtn.classList.replace('btn-inactive', 'btn-active');
+                normalModeBtn.classList.replace('btn-active', 'btn-inactive');
+            }
+        }
+        
+        /**
+         * Resets the note display area to its initial state.
+         */
+        function resetDisplay() {
+            noteDisplay.querySelector('span').textContent = '...';
+        }
+
+        /**
+         * Shuffles an array in place using the Fisher-Yates algorithm and displays it.
+         * @param {string[]} notesArray The array of notes to shuffle and display.
+         */
+        function displayRandomNotes(notesArray) {
+            let shuffledNotes = [...notesArray];
+            let currentIndex = shuffledNotes.length;
+
+            // Fisher-Yates shuffle algorithm
+            while (currentIndex !== 0) {
+                let randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [shuffledNotes[currentIndex], shuffledNotes[randomIndex]] = [shuffledNotes[randomIndex], shuffledNotes[currentIndex]];
+            }
+            
+            // Adjust font size based on content length to prevent overflow
+            const fontSizeClass = currentMode === 'normal' ? 'text-3xl sm:text-4xl' : 'text-xl sm:text-2xl';
+            
+            const spanElement = noteDisplay.querySelector('span');
+            // Reset classes to apply the correct font size
+            spanElement.className = `${fontSizeClass} font-mono font-bold text-gray-700`; 
+            spanElement.textContent = shuffledNotes.join(' ');
+        }
+    </script>
+
+</body>
+</html>
